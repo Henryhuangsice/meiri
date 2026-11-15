@@ -69,6 +69,11 @@ npm run admin -- delete <记录id>
 npm run admin -- users
 ```
 
+## 文档
+
+- [部署流程](docs/部署流程.md)：从临时试用链接到国内正式上线的步骤
+- [技术文档](docs/技术文档.md)：技术选型、原因、安全设计和未来优化方向
+
 ## 测试
 
 ```bash
