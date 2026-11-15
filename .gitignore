@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+data
+.DS_Store
+# 构建时由 scripts/fetch-model.mjs 下载 / 复制
+public/models
+public/ort

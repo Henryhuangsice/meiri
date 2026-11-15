@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080f" />
+  <title>每日</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- 登录 / 注册 -->
+  <main id="auth" class="screen" hidden>
+    <div class="auth-card">
+      <h1>每日 <span class="beta mono">体验版</span></h1>
+      <p class="dim auth-lead">用一张照片和一句话，记下每一天。</p>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" role="tab" id="tab-login" aria-selected="true">登录</button>
+        <button type="button" role="tab" id="tab-register" aria-selected="false">注册</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <label class="field">
+          <span class="mono dim">用户名</span>
+          <input id="auth-username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" required />
+        </label>
+        <label class="field" id="auth-display-field" hidden>
+          <span class="mono dim">昵称 · 别人开你的盲盒时看到</span>
+          <input id="auth-display" autocomplete="nickname" maxlength="20" />
+        </label>
+        <label class="field">
+          <span class="mono dim" id="auth-password-label">密码</span>
+          <input id="auth-password" type="password" autocomplete="current-password" maxlength="200" required />
+        </label>
+        <label class="field" id="auth-invite-field" hidden>
+          <span class="mono dim">邀请码 · 体验版需要</span>
+          <input id="auth-invite" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" />
+        </label>
+        <label class="check" id="auth-agree-field" hidden>
+          <input type="checkbox" id="auth-agree" />
+          <span>我已阅读并同意 <a href="#/terms" class="link">用户协议与隐私说明</a></span>
+        </label>
+        <p class="status mono" id="auth-status" role="status"></p>
+        <button class="primary auth-submit" type="submit" id="auth-submit">登录</button>
+      </form>
+      <p class="auth-foot mono dim">体验版 · 忘记密码暂时无法找回，请牢记 · <a href="#/terms" class="link">协议与隐私</a></p>
+    </div>
+  </main>
+
+  <!-- 首页：我的记录 -->
+  <main id="home" class="screen" hidden>
+    <header class="home-head">
+      <div>
+        <h1>每日 <span class="beta mono">体验版</span></h1>
+        <p class="mono dim" id="home-today"></p>
+      </div>
+      <div class="home-actions">
+        <button class="ghost" id="btn-box" type="button">我的盲盒</button>
+        <button class="ghost" id="btn-share" type="button">复制主页链接</button>
+        <button class="ghost" id="btn-settings" type="button">设置</button>
+        <button class="ghost" id="btn-logout" type="button">退出</button>
+      </div>
+    </header>
+    <p class="home-lead" id="home-lead"></p>
+    <div class="grid" id="home-grid"></div>
+    <button class="primary fab" id="btn-new" type="button">＋ 记录今天</button>
+  </main>
+
+  <!-- 新建记录 -->
+  <dialog id="create">
+    <form id="create-form" method="dialog">
+      <h2>记录今天</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/*,.heic,.heif" hidden />
+        <img id="create-preview" alt="" hidden />
+        <span id="drop-hint">选一张照片</span>
+      </label>
+      <ul class="chips" id="create-info"></ul>
+      <div class="vision" id="vision" hidden>
+        <button class="ghost" type="button" id="vision-btn">识别照片内容</button>
+        <span class="mono dim" id="vision-hint">照片会发送给 Anthropic 进行识别</span>
+        <p class="vision-scene" id="vision-scene" hidden></p>
+        <button class="link" type="button" id="vision-use" hidden>用这句话作为记录 ↓</button>
+      </div>
+      <label class="field">
+        <span class="mono dim">这是什么（可选）</span>
+        <input type="text" id="create-subject" maxlength="20" placeholder="比如：紫芦莉" />
+      </label>
+      <div class="field">
+        <span class="mono dim" id="tags-label">标签 · 点一下去掉，再点恢复</span>
+        <div class="tagbox" id="create-tags" role="group" aria-labelledby="tags-label"></div>
+        <input type="text" id="create-tag-input" maxlength="10" placeholder="加一个标签，回车确认" aria-label="添加标签" />
+      </div>
+      <label class="field">
+        <span class="mono dim">日期</span>
+        <input type="date" id="create-date" required />
+      </label>
+      <label class="field">
+        <span class="mono dim">写点什么</span>
+        <textarea id="create-note" rows="4" maxlength="300" placeholder="清冷的早晨，我在小区楼下发现了……"></textarea>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="create-public" checked />
+        <span>放进我的盲盒，别人可以开到<br /><span class="mono dim">访客看不到拍摄地点</span></span>
+      </label>
+      <p class="status mono" id="create-status" role="status"></p>
+      <div class="row">
+        <button class="ghost" type="button" id="create-cancel">取消</button>
+        <button class="primary" type="submit" id="create-submit" disabled>生成</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 设置 -->
+  <dialog id="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">设置</h2>
+    <form id="set-name" class="set-block">
+      <label class="field">
+        <span class="mono dim">昵称 · 别人开你的盲盒时看到</span>
+        <input id="set-display" maxlength="20" autocomplete="nickname" required />
+      </label>
+      <p class="mono dim set-id" id="set-username"></p>
+      <div class="set-row">
+        <p class="status mono" id="set-name-status" role="status"></p>
+        <button class="ghost" type="submit">保存昵称</button>
+      </div>
+    </form>
+    <form id="set-pass" class="set-block">
+      <h3>修改密码</h3>
+      <input type="text" autocomplete="username" id="set-pass-user" hidden />
+      <label class="field">
+        <span class="mono dim">当前密码</span>
+        <input id="set-current" type="password" autocomplete="current-password" maxlength="200" required />
+      </label>
+      <label class="field">
+        <span class="mono dim">新密码 · 至少 8 位</span>
+        <input id="set-next" type="password" autocomplete="new-password" maxlength="200" required />
+      </label>
+      <p class="mono dim">改完后，其他设备上的登录会退出。</p>
+      <div class="set-row">
+        <p class="status mono" id="set-pass-status" role="status"></p>
+        <button class="ghost" type="submit">修改密码</button>
+      </div>
+    </form>
+    <form id="set-delete" class="set-block danger-zone">
+      <h3>注销账号</h3>
+      <p class="dim">你的所有记录和照片会从服务器上删除，盲盒链接也会失效，无法恢复。</p>
+      <label class="field">
+        <span class="mono dim">输入密码确认</span>
+        <input id="set-delete-pass" type="password" autocomplete="current-password" maxlength="200" required />
+      </label>
+      <div class="set-row">
+        <p class="status mono" id="set-delete-status" role="status"></p>
+        <button class="ghost danger" type="submit">注销账号</button>
+      </div>
+    </form>
+    <div class="row"><button class="ghost" type="button" id="set-close">关闭</button></div>
+  </dialog>
+
+  <!-- 举报 -->
+  <dialog id="report" aria-labelledby="report-title">
+    <form id="report-form">
+      <h2 id="report-title">举报这条记录</h2>
+      <div id="report-reasons" class="reasons" role="radiogroup" aria-label="举报原因"></div>
+      <p class="mono dim">多人举报后，这条记录会先被隐藏，等待处理。</p>
+      <p class="status mono" id="report-status" role="status"></p>
+      <div class="row">
+        <button class="ghost" type="button" id="report-cancel">取消</button>
+        <button class="primary" type="submit" id="report-submit">提交</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 用户协议与隐私说明 -->
+  <main id="terms" class="screen" hidden>
+    <article class="terms">
+      <button class="ghost" id="terms-back" type="button">← 返回</button>
+      <h1>用户协议与隐私说明</h1>
+      <p class="mono dim">体验版 · 2026 年 11 月</p>
+
+      <h2>这是什么</h2>
+      <p>「每日」是一个用照片和文字记录生活的小应用，目前处于体验阶段，功能和数据都可能调整。体验期间免费。</p>
+
+      <h2>你上传的内容</h2>
+      <ul>
+        <li>照片、文字、标签归你所有。你只授权我们为了提供服务而保存、处理和展示它们。</li>
+        <li>勾选「放进我的盲盒」的记录，任何拿到你主页链接的人都能开到；不勾选的只有你自己能看到。</li>
+        <li>请不要上传违法、色情、暴力、侵犯他人隐私或版权的内容。被多人举报的内容会先被隐藏，确认违规的会被删除，严重的会封停账号。</li>
+      </ul>
+
+      <h2>我们收集和保存什么</h2>
+      <ul>
+        <li><b>账号</b>：用户名、昵称、密码（只保存加密后的结果，任何人都看不到原文）。</li>
+        <li><b>记录</b>：压缩后的照片、景深数据、你写的文字和标签，以及照片里的拍摄时间、相机型号、拍摄地点（如果有）。</li>
+        <li><b>拍摄地点只有你自己能看到</b>，访客打开你的盲盒时不会拿到坐标。</li>
+        <li>上传的照片会重新压缩，原图里的其他元数据不会保存。</li>
+        <li>3D 效果所需的景深在你的浏览器里计算，照片不会为此发给任何第三方。</li>
+        <li>登录状态保存在浏览器 Cookie 里，只用于保持登录，不做广告或跟踪。</li>
+      </ul>
+
+      <h2>照片识别（如果开启）</h2>
+      <p>只有在你主动点「识别照片内容」时，照片才会发送给 Anthropic 的 Claude 模型进行识别，识别结果只填进你的这条记录。</p>
+
+      <h2>删除</h2>
+      <p>你可以随时删除单条记录，或在「设置」里注销账号；注销后所有记录和照片会立即从服务器删除，无法恢复。</p>
+
+      <h2>体验版的限制</h2>
+      <ul>
+        <li>每人每天最多新建 <span data-limit="daily">20</span> 条，最多保存 <span data-limit="max">300</span> 条。</li>
+        <li>暂时没有找回密码功能，请牢记密码。</li>
+        <li>体验期间我们会尽力保存数据，但不保证不丢失，重要的照片请自己留好原图。</li>
+      </ul>
+
+      <h2>联系</h2>
+      <p>有问题、发现违规内容或想删除数据，请联系邀请你体验的人。</p>
+    </article>
+  </main>
+
+  <!-- 3D 查看 -->
+  <section id="viewer" class="screen" hidden>
+    <canvas id="gl"></canvas>
+    <div class="hud mono" aria-hidden="true">
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      <div class="hud-tl"><b>每日 / MEIRI</b><span>PHOTO-DRIVEN PARTICLE MEMORY</span></div>
+      <div class="hud-tr"><b id="hud-tc">TC 00:00:00</b><span id="hud-src"></span></div>
+      <div class="hud-br">
+        <span>POINTS</span><b id="hud-points">0</b>
+        <span>DATE</span><b id="hud-date"></b>
+      </div>
+    </div>
+    <div class="v-layout">
+      <div class="v-left">
+        <div class="v-photo"><img id="v-img" alt="" /></div>
+        <p class="v-date mono" id="v-date"></p>
+        <p class="v-subject" id="v-subject"></p>
+        <p class="v-note" id="v-note"></p>
+        <ul class="chips v-info" id="v-info"></ul>
+      </div>
+      <div class="v-stage" id="v-stage"></div>
+    </div>
+    <nav class="v-nav">
+      <button class="ghost" id="v-back" type="button">← 返回</button>
+      <span>
+        <button class="ghost like" id="v-like" type="button" aria-pressed="false"></button>
+        <span class="mono dim v-likes" id="v-likes"></span>
+        <button class="ghost" id="v-public" type="button" aria-pressed="true"></button>
+        <button class="ghost" id="v-report" type="button">举报</button>
+        <button class="ghost" id="v-replay" type="button">重播</button>
+        <button class="ghost danger" id="v-delete" type="button">删除</button>
+      </span>
+    </nav>
+  </section>
+
+  <!-- 盲盒 -->
+  <section id="box" class="screen" hidden>
+    <canvas id="box-fx"></canvas>
+    <nav class="v-nav">
+      <button class="ghost" id="box-back" type="button">← 返回</button>
+      <span class="mono dim" id="box-title"></span>
+    </nav>
+    <div class="box-scene">
+      <div class="pack" id="pack" role="button" tabindex="0" aria-label="拆开盲盒">
+        <div class="pack-top"><div class="pack-rest"></div><div class="pack-torn"></div></div>
+        <div class="pack-glow"></div>
+        <div class="pack-body">
+          <span class="mono">MEIRI · BLIND BOX</span>
+          <strong>每日</strong>
+          <div class="pack-dots" id="pack-dots"></div>
+          <span class="mono" id="pack-count"></span>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+    <p class="box-hint" id="box-hint">沿封口划开，或轻点卡包</p>
+    <button class="ghost box-again" id="box-again" type="button" hidden>再开一包</button>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

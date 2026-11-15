@@ -1,0 +1,29 @@
+{
+  "name": "meiri",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "fetch-model": "node scripts/fetch-model.mjs",
+    "build": "node scripts/fetch-model.mjs && vite build",
+    "preview": "vite preview",
+    "start": "node server/index.js",
+    "admin": "node scripts/admin.mjs",
+    "test": "node test/server.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
+    "@huggingface/transformers": "^3.0.0",
+    "exifr": "^7.1.3",
+    "heic-to": "^1.6.7",
+    "three": "^0.170.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
